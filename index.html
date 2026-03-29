@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>筋トレカウンター</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%231a1a2e' width='100' height='100' rx='20'/><text x='50' y='65' text-anchor='middle' font-size='50' fill='%2300d4ff'>C</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ローディングオーバーレイ -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <div class="loading-text" id="loading-text">音声を準備中... 0%</div>
+    </div>
+  </div>
+
+  <!-- ホーム画面 -->
+  <div id="screen-home" class="screen active">
+    <div class="home-container">
+      <h1 class="app-title">筋トレカウンター</h1>
+      <p class="app-subtitle">トレーナー向け音声カウントアプリ</p>
+      <div class="home-buttons">
+        <button class="home-btn home-btn-auto" onclick="app.showScreen('auto')">
+          <span class="home-btn-icon">&#9654;</span>
+          <span class="home-btn-label">自動カウント</span>
+          <span class="home-btn-desc">一定間隔で自動読み上げ</span>
+        </button>
+        <button class="home-btn home-btn-tap" onclick="app.showScreen('tap')">
+          <span class="home-btn-icon">&#9995;</span>
+          <span class="home-btn-label">タップカウント</span>
+          <span class="home-btn-desc">タップで1つずつ読み上げ</span>
+        </button>
+      </div>
+      <button class="settings-btn" onclick="app.showScreen('settings')">
+        &#9881; 設定
+      </button>
+    </div>
+  </div>
+
+  <!-- 自動カウント画面 -->
+  <div id="screen-auto" class="screen">
+    <div class="count-screen">
+      <button class="back-btn" onclick="app.showScreen('home')">&#8592; 戻る</button>
+      <div class="count-display">
+        <div class="count-number" id="auto-count">0</div>
+        <div class="count-target" id="auto-target-display"></div>
+      </div>
+      <div class="progress-bar-container" id="auto-progress-container">
+        <div class="progress-bar" id="auto-progress"></div>
+      </div>
+      <div class="count-controls">
+        <button class="control-btn btn-start" id="auto-start-btn" onclick="app.toggleAuto()">START</button>
+        <button class="control-btn btn-reset" onclick="app.resetAuto()">RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- タップカウント画面 -->
+  <div id="screen-tap" class="screen">
+    <div class="tap-screen">
+      <button class="back-btn back-btn-tap" onclick="app.showScreen('home')">&#8592; 戻る</button>
+      <div class="tap-area" id="tap-area" onclick="app.handleTap()">
+        <div class="count-number tap-count-number" id="tap-count">0</div>
+        <div class="count-target" id="tap-target-display"></div>
+        <div class="tap-hint">タップしてカウント</div>
+      </div>
+      <div class="tap-bottom-controls">
+        <button class="control-btn btn-reset tap-reset-btn" onclick="app.resetTap(event)">RESET</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 設定画面 -->
+  <div id="screen-settings" class="screen">
+    <div class="settings-screen">
+      <button class="back-btn" onclick="app.showScreen('home')">&#8592; 戻る</button>
+      <h2 class="settings-title">設定</h2>
+
+      <div class="setting-group">
+        <label class="setting-label">目標回数</label>
+        <div class="setting-control">
+          <button class="adjust-btn" onclick="app.adjustSetting('targetCount', -1)">-</button>
+          <span class="setting-value" id="setting-target">20</span>
+          <button class="adjust-btn" onclick="app.adjustSetting('targetCount', 1)">+</button>
+        </div>
+        <div class="setting-hint">0 = 無制限</div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">自動カウント間隔（秒）</label>
+        <div class="setting-control">
+          <button class="adjust-btn" onclick="app.adjustSetting('interval', -0.5)">-</button>
+          <span class="setting-value" id="setting-interval">2.0</span>
+          <button class="adjust-btn" onclick="app.adjustSetting('interval', 0.5)">+</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="setting-label">声のパターン（VOICEVOX）</label>
+        <div class="setting-hint" style="margin-bottom:10px">全パターン男性声 / 試聴ボタンで聞き比べできます</div>
+        <div id="voice-pattern-list" class="voice-pattern-list">
+          <!-- JSで動的に生成 -->
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <button class="control-btn btn-test" onclick="app.testVoice()">音声テスト（カウント1〜3）</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/voice.js"></script>
+  <script src="js/counter.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>

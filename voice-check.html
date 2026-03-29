@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>音声チェック</title>
+  <style>
+    body { font-family: sans-serif; background: #1a1a2e; color: #e0e0e0; padding: 20px; }
+    h1 { color: #00d4ff; }
+    .voice-item { background: #16213e; padding: 12px; margin: 8px 0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
+    .voice-info { font-size: 14px; }
+    .voice-name { font-weight: bold; font-size: 16px; }
+    .voice-lang { color: #888; }
+    button { padding: 8px 16px; border: 1px solid #00d4ff; background: transparent; color: #00d4ff; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #0a2a4a; }
+    #result { background: #0a0a1a; padding: 16px; border-radius: 8px; margin: 16px 0; white-space: pre-wrap; font-family: monospace; font-size: 13px; }
+    .ja { border-left: 3px solid #00ff88; }
+    .other { border-left: 3px solid #666; }
+  </style>
+</head>
+<body>
+  <h1>音声チェックツール</h1>
+  <p>このページで、お使いのPCで利用可能な音声を確認できます。</p>
+  <p><strong>結果の下のテキストをコピーして見せてください。</strong></p>
+
+  <div id="result">読み込み中...</div>
+
+  <h2>利用可能な音声一覧</h2>
+  <div id="voice-list"></div>
+
+  <script>
+    function checkVoices() {
+      const voices = speechSynthesis.getVoices();
+      const resultEl = document.getElementById('result');
+      const listEl = document.getElementById('voice-list');
+
+      if (voices.length === 0) {
+        resultEl.textContent = '音声が見つかりません。数秒待ってページを再読み込みしてください。';
+        return;
+      }
+
+      // テキスト結果を生成
+      let text = '=== 音声チェック結果 ===\n';
+      text += 'OS: ' + navigator.userAgent + '\n';
+      text += '音声数: ' + voices.length + '\n\n';
+
+      // 日本語音声
+      const jaVoices = voices.filter(v => v.lang.startsWith('ja'));
+      text += '--- 日本語音声 (' + jaVoices.length + '件) ---\n';
+      jaVoices.forEach(v => {
+        text += '  名前: ' + v.name + '\n';
+        text += '  言語: ' + v.lang + '\n';
+        text += '  URI: ' + v.voiceURI + '\n';
+        text += '  ローカル: ' + (v.localService ? 'はい' : 'いいえ（オンライン）') + '\n\n';
+      });
+
+      // 英語音声
+      const enVoices = voices.filter(v => v.lang.startsWith('en'));
+      text += '--- 英語音声 (' + enVoices.length + '件) ---\n';
+      enVoices.forEach(v => {
+        text += '  名前: ' + v.name + '\n';
+        text += '  言語: ' + v.lang + '\n\n';
+      });
+
+      text += '--- その他の音声: ' + voices.filter(v => !v.lang.startsWith('ja') && !v.lang.startsWith('en')).length + '件 ---';
+
+      resultEl.textContent = text;
+
+      // カード形式の一覧
+      listEl.innerHTML = '';
+      voices.forEach(v => {
+        const isJa = v.lang.startsWith('ja');
+        const div = document.createElement('div');
+        div.className = 'voice-item ' + (isJa ? 'ja' : 'other');
+        div.innerHTML =
+          '<div class="voice-info">' +
+            '<div class="voice-name">' + v.name + '</div>' +
+            '<div class="voice-lang">' + v.lang + (v.localService ? ' (ローカル)' : ' (オンライン)') + '</div>' +
+          '</div>';
+
+        const btn = document.createElement('button');
+        btn.textContent = '「さん」を再生';
+        btn.onclick = () => {
+          speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance('さん');
+          u.voice = v;
+          u.lang = v.lang;
+          u.pitch = 0.3;
+          u.rate = 1.0;
+          speechSynthesis.speak(u);
+        };
+        div.appendChild(btn);
+        listEl.appendChild(div);
+      });
+    }
+
+    speechSynthesis.addEventListener('voiceschanged', checkVoices);
+    // 初回チェック
+    setTimeout(checkVoices, 500);
+  </script>
+</body>
+</html>
